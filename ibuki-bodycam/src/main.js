@@ -8,7 +8,8 @@ import { Sound } from './audio.js';
 import { UI } from './ui.js';
 import { Player } from './player.js';
 import { runStory } from './story.js';
-import { SUBS, speakerOf } from './lines.js';
+import { subsFor, speakerOf } from './lines.js';
+import { tr, applyLang, setLang, setText } from './i18n.js';
 import { ART, VOICE, ART_INFO, DURATIONS } from './assets.gen.js';
 
 const BY = BASEMENT_Y;
@@ -22,7 +23,7 @@ async function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   } catch (e) {
-    $('start').textContent = 'НУЖЕН WEBGL 2';
+    setText($('start'), 'НУЖЕН WEBGL 2', 'WEBGL 2 REQUIRED');
     throw e;
   }
   renderer.shadowMap.enabled = !window.__lowfx; // test hook for software rendering
@@ -195,7 +196,7 @@ async function boot() {
       }
       reverb ??= who === 'reed' ? (basement ? 0.22 : 0.06) : who === 'unknown' ? 0.3 : 0;
       const h = await sound.play(id, { bus, rate, gain, pos, muffle, radio, reverb });
-      const S = SUBS[id];
+      const S = subsFor(id);
       const timed = S && Array.isArray(S[0]);
       const line = !silent && S ? ui.subtitle(who, timed ? S[0][0] : S[0], who === 'ibuki' && !timed ? S[1] : null) : null;
       if (who === 'ibuki') this.talking++;
@@ -320,14 +321,14 @@ async function boot() {
       sound.mix('drone', 0, 3);
       const mm = Math.floor(this.time / 60), ss = String(Math.floor(this.time % 60)).padStart(2, '0');
       ui.end({
-        num: `КОНЦОВКА ${n} ИЗ 3`,
-        title: `«${title}»`,
+        num: tr(`КОНЦОВКА ${n} ИЗ 3`, `ENDING ${n} OF 3`),
+        title: tr(`«${title}»`, `“${title}”`),
         text,
         stats: [
-          `Пудинг: ${this.flags.ate ? 'съеден' : 'не тронут'}`,
-          `Номер Ирохи: ${this.flags.note ? 'найден' : 'не найден'}`,
-          `Нашли в прятках: ${this.flags.caught} раз`,
-          `Длина записи: ${mm}:${ss}`,
+          tr(`Пудинг: ${this.flags.ate ? 'съеден' : 'не тронут'}`, `Pudding: ${this.flags.ate ? 'eaten' : 'untouched'}`),
+          tr(`Номер Ирохи: ${this.flags.note ? 'найден' : 'не найден'}`, `Iroha’s number: ${this.flags.note ? 'found' : 'not found'}`),
+          tr(`Нашли в прятках: ${this.flags.caught} раз`, `Caught at hide-and-seek: ${this.flags.caught}`),
+          tr(`Длина записи: ${mm}:${ss}`, `Recording length: ${mm}:${ss}`),
         ],
       }, () => location.reload());
     },
@@ -627,7 +628,7 @@ async function boot() {
 
   const start = $('start');
   start.disabled = false;
-  start.textContent = 'НАЧАТЬ СМЕНУ';
+  setText(start, 'НАЧАТЬ СМЕНУ', 'START SHIFT');
   start.addEventListener('click', async () => {
     if (started) return;
     start.disabled = true;
@@ -647,8 +648,11 @@ async function boot() {
   });
 }
 
+applyLang();
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
+
 boot().catch((e) => {
   console.error(e);
   const b = $('start');
-  if (b) b.textContent = 'ОШИБКА ЗАГРУЗКИ';
+  if (b) setText(b, 'ОШИБКА ЗАГРУЗКИ', 'LOADING FAILED');
 });

@@ -1,6 +1,7 @@
 // The script. Every beat awaits voice lines, player actions or positions.
 import * as THREE from 'three';
 import { BASEMENT_Y } from './world.js';
+import { tr } from './i18n.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const BY = BASEMENT_Y;
@@ -31,19 +32,19 @@ export async function runStory(g) {
   // ------------------------------------------------------------ always-available things
   g.addInteract('note', {
     pos: () => world.note.getWorldPosition(V(0, 0, 0)),
-    label: 'Прочитать записку', radius: 2.0, cone: 0.9,
+    label: tr('Прочитать записку', 'Read the note'), radius: 2.0, cone: 0.9,
     handler: async () => {
       flags.note = true;
-      await g.read(assets.url.note, '«Если что-то случилось — позвони старшей из „Пандемониума“! Ироха-сэмпай: 414-0722. (Сразу приедет!)»', 'こまったときは イロハせんぱいに でんわ');
+      await g.read(assets.url.note, tr('«Если что-то случилось — позвони старшей из „Пандемониума“! Ироха-сэмпай: 414-0722. (Сразу приедет!)»', '“If something happens, call my senior from Pandemonium! Iroha-senpai: 414-0722. (She’ll come right away!)”'), 'こまったときは イロハせんぱいに でんわ');
       sound.chime();
     },
   });
   g.addInteract('snowman', {
-    pos: () => V(2.1, 0.55, 4.6), label: 'Осмотреть снеговика', radius: 2.0, cone: 0.85,
+    pos: () => V(2.1, 0.55, 4.6), label: tr('Осмотреть снеговика', 'Look at the snowman'), radius: 2.0, cone: 0.85,
     enabled: () => !flags.entered,
     handler: async () => {
       g.removeInteract('snowman');
-      await g.read(null, 'Свежий снеговик. Над головой — проволочный нимб, покрашенный жёлтым. Слеплен явно сегодня.');
+      await g.read(null, tr('Свежий снеговик. Над головой — проволочный нимб, покрашенный жёлтым. Слеплен явно сегодня.', 'A fresh snowman. A wire halo, painted yellow, sits over its head. Clearly built today.'));
     },
   });
 
@@ -66,10 +67,10 @@ export async function runStory(g) {
   player.frozen = false;
   await call;
   await say('o_scene');
-  ui.objective('Подойти к дому 414 и постучать');
+  ui.objective(tr('Подойти к дому 414 и постучать', 'Go to house 414 and knock'));
 
   // ------------------------------------------------------------ porch
-  await use('knock', { pos: () => V(0, 1.15, 0.02), label: 'Постучать в дверь', radius: 2.0, cone: 0.72 });
+  await use('knock', { pos: () => V(0, 1.15, 0.02), label: tr('Постучать в дверь', 'Knock on the door'), radius: 2.0, cone: 0.72 });
   player.frozen = true;
   ui.objective('');
   player.lookAt(V(0.08, 1.05, -0.4), 4, true);
@@ -112,13 +113,13 @@ export async function runStory(g) {
   await ibuki.walkTo([[0.1, -1.7], [-0.9, -2.55]], 0.95, steps);
   player.release();
   player.frozen = false;
-  ui.objective('Войти в дом');
+  ui.objective(tr('Войти в дом', 'Enter the house'));
 
   // ------------------------------------------------------------ living room
   await until(() => player.pos.z < -1.25);
   flags.entered = true;
   g.removeInteract('snowman');
-  ui.objective('Осмотреть гостиную: рисунок на стене и подарки под ёлкой');
+  ui.objective(tr('Осмотреть гостиную: рисунок на стене и подарки под ёлкой', 'Check the living room: the drawing on the wall and the presents under the tree'));
   wait(2.2).then(async () => {
     await until(() => player.pos.z < -1.6 || player.pos.x > 0.9 || player.pos.x < -0.9);
     world.setDoor('front', false, 0.9);
@@ -128,7 +129,7 @@ export async function runStory(g) {
     sound.click();
     flags.doorShut = true;
     g.addInteract('frontLocked', {
-      pos: () => V(0.35, 1.05, -0.05), label: 'Открыть дверь', radius: 1.6, cone: 0.85,
+      pos: () => V(0.35, 1.05, -0.05), label: tr('Открыть дверь', 'Open the door'), radius: 1.6, cone: 0.85,
       handler: () => g.queue(async () => {
         sound.click();
         sound.knock(2, V(0.3, 1, 0), 0.35);
@@ -140,7 +141,7 @@ export async function runStory(g) {
   const talkLines = ['i_growup_1', 'i_login_2', 'i_exskill_2', 'i_exskill_1'];
   let talkIdx = 0;
   g.addInteract('ibuki', {
-    pos: () => headOf(), label: 'Поговорить', radius: 1.7, cone: 0.93,
+    pos: () => headOf(), label: tr('Поговорить', 'Talk'), radius: 1.7, cone: 0.93,
     enabled: () => flags.entered && !flags.pudding && ibuki.visible && !ibuki.walk && !g.talking,
     handler: () => g.queue(async () => {
       ibuki.expression = 'happy';
@@ -149,7 +150,7 @@ export async function runStory(g) {
     }),
   });
   g.addInteract('tvSwitch', {
-    pos: () => V(-2.66, 0.9, -5.45), label: 'Телевизор', radius: 2.1, cone: 0.9,
+    pos: () => V(-2.66, 0.9, -5.45), label: tr('Телевизор', 'TV'), radius: 2.1, cone: 0.9,
     enabled: () => flags.entered && !flags.tvScare,
     handler: () => {
       sound.click();
@@ -163,11 +164,11 @@ export async function runStory(g) {
     },
   });
   g.addInteract('drawing', {
-    pos: () => V(2.4, 1.33, -1.72), label: 'Рассмотреть рисунок', radius: 2.2, cone: 0.88,
+    pos: () => V(2.4, 1.33, -1.72), label: tr('Рассмотреть рисунок', 'Look at the drawing'), radius: 2.2, cone: 0.88,
     handler: () => {
       g.removeInteract('drawing');
       g.queue(async () => {
-        await g.read(assets.url.drawing1, 'Рисунок мелками: «Сегодняшний друг. 22 декабря». Полицейский с цифрой 7 держит девочку за руку.', 'こんやの おともだち · １２がつ２２にち');
+        await g.read(assets.url.drawing1, tr('Рисунок мелками: «Сегодняшний друг. 22 декабря». Полицейский с цифрой 7 держит девочку за руку.', 'A crayon drawing: “Tonight’s friend. December 22nd.” A policeman with a number 7 is holding a little girl’s hand.'), 'こんやの おともだち · １２がつ２２にち');
         await say('o_drawing');
         ibuki.expression = 'happy';
         await say('i_exskill_level_1');
@@ -177,11 +178,11 @@ export async function runStory(g) {
     },
   });
   g.addInteract('gift', {
-    pos: () => world.tagGift.position.clone().add(V(0, 0.22, 0)), label: 'Осмотреть подарок', radius: 2.1, cone: 0.88,
+    pos: () => world.tagGift.position.clone().add(V(0, 0.22, 0)), label: tr('Осмотреть подарок', 'Look at the present'), radius: 2.1, cone: 0.88,
     handler: () => {
       g.removeInteract('gift');
       g.queue(async () => {
-        await g.read(assets.url.label7, 'Бирка на подарке: «Господину Седьмому».', '７ばんさん');
+        await g.read(assets.url.label7, tr('Бирка на подарке: «Господину Седьмому».', 'The gift tag says: “To Mr. Seven.”'), '７ばんさん');
         await say('i_eventshop_buy_2');
         await say('o_santa');
         await say('i_season_xmas');
@@ -214,8 +215,8 @@ export async function runStory(g) {
   player.lookAt(headOf().add(V(0, -0.15, 0)), 4, true);
   await say('i_growup_4');
   const pud = await g.choose([
-    { id: 'no', label: '«Нет, спасибо. Я на службе»' },
-    { id: 'yes', label: 'Попробовать один кусочек' },
+    { id: 'no', label: tr('«Нет, спасибо. Я на службе»', '“No thanks. I’m on duty.”') },
+    { id: 'yes', label: tr('Попробовать один кусочек', 'Try just one bite') },
   ]);
   if (pud === 'no') {
     await say('o_nothanks');
@@ -315,17 +316,17 @@ export async function runStory(g) {
   await say('o_backup');
   await wait(0.4);
   await say('d_loop', { radio: true });
-  ui.objective('Найти, кто зовёт. Подвал — в конце коридора');
+  ui.objective(tr('Найти, кто зовёт. Подвал — в конце коридора', 'Find who is calling. The basement is at the end of the hall'));
 
   // ------------------------------------------------------------ locked basement
-  await use('basement', { pos: () => basementDoorPos, label: 'Открыть подвал', radius: 1.9, cone: 0.75 });
+  await use('basement', { pos: () => basementDoorPos, label: tr('Открыть подвал', 'Open the basement'), radius: 1.9, cone: 0.75 });
   sound.click();
   sound.knock(2, basementDoorPos, 0.3);
   await wait(0.5);
   await say('o_locked');
   await wait(0.5);
   await say('v_help', { pos: V(-0.3, -1.6, -15), muffle: 900, gain: 1.7 });
-  ui.objective('Найти ключ от подвала');
+  ui.objective(tr('Найти ключ от подвала', 'Find the basement key'));
   await wait(1.8);
   sound.creak(1.8, 0.16, fridgePos);
   world.setDoor('fridge', true, 0.5);
@@ -334,13 +335,13 @@ export async function runStory(g) {
   sound.mix('fridge', 0.12, 1);
   await wait(1.6);
   await say('i_giggle', { pos: V(4.4, 1, -4.4), reverb: 0.5 });
-  ui.objective('Что-то открылось на кухне');
+  ui.objective(tr('Что-то открылось на кухне', 'Something just opened in the kitchen'));
   await until(() => player.pos.distanceTo(V(5.2, 0, -5.2)) < 2.3 && g.looking(V(5.35, 1.0, -5.5), 0.8, 3));
   g.queue(async () => {
     await say('o_hell');
-    await g.read(assets.url.labels, 'Пудинги с бирками: «Почтальон», «Доставщик пиццы», «Господин Седьмой», «Разносчик газет», «Господин Седьмой», «Электрик»…');
+    await g.read(assets.url.labels, tr('Пудинги с бирками: «Почтальон», «Доставщик пиццы», «Господин Седьмой», «Разносчик газет», «Господин Седьмой», «Электрик»…', 'Puddings with name tags: “Mailman”, “Pizza guy”, “Mr. Seven”, “Paperboy”, “Mr. Seven”, “Electrician”…'));
   });
-  await use('key', { pos: () => world.fridge.key.getWorldPosition(V(0, 0, 0)), label: 'Взять ключ', radius: 2.0, cone: 0.9 });
+  await use('key', { pos: () => world.fridge.key.getWorldPosition(V(0, 0, 0)), label: tr('Взять ключ', 'Take the key'), radius: 2.0, cone: 0.9 });
   sound.keys();
   world.fridge.key.visible = false;
   flags.key = true;
@@ -395,11 +396,11 @@ export async function runStory(g) {
     let inside = false;
     let finished = false;
     player.frozen = false;
-    ui.objective('СПРЯЧЬТЕСЬ, пока она считает! Шкаф в коридоре');
+    ui.objective(tr('СПРЯЧЬТЕСЬ, пока она считает! Шкаф в коридоре', 'HIDE while she is counting! The wardrobe in the hall'));
     if (isFirst) say('v_hide', { pos: V(-0.4, -1.5, -14), muffle: 1400, gain: 2.4 });
     else say('v_hide', { pos: V(-0.4, -1.5, -14), muffle: 1400, gain: 1.8 });
     g.addInteract('hide', {
-      pos: () => V(-0.95, 1.1, -8.7), label: 'Спрятаться в шкафу', radius: 2.0, cone: 0.66,
+      pos: () => V(-0.95, 1.1, -8.7), label: tr('Спрятаться в шкафу', 'Hide in the wardrobe'), radius: 2.0, cone: 0.66,
       handler: () => {
         g.removeInteract('hide');
         inside = true;
@@ -414,7 +415,7 @@ export async function runStory(g) {
         world.slatLight = true;
         g.setFlashlight(false, true);
         wait(0.45).then(() => sound.click());
-        ui.objective('Тихо. Не выходите…');
+        ui.objective(tr('Тихо. Не выходите…', 'Quiet. Stay inside…'));
       },
     });
     // the counting voice, slower and lower every time
@@ -473,13 +474,13 @@ export async function runStory(g) {
       if (player.keys.has('Space')) {
         held += el;
         released = 0;
-        ui.breath('Не дышите…', 1 - held / need);
+        ui.breath(tr('Не дышите…', 'Don’t breathe…'), 1 - held / need);
         fx.redPulse = 0.18;
         if (Math.random() < 0.02) sound.heartbeat(0.9);
       } else {
         if (held > 0) released += el;
         else idle += el;
-        ui.breath('Зажмите ПРОБЕЛ, чтобы не дышать', held > 0 ? 1 - held / need : 1 - idle / 2);
+        ui.breath(tr('Зажмите ПРОБЕЛ, чтобы не дышать', 'Hold SPACE to stop breathing'), held > 0 ? 1 - held / need : 1 - idle / 2);
         if (idle > 2 || released > 0.55) {
           ok = false;
           break;
@@ -504,7 +505,7 @@ export async function runStory(g) {
     await wait(0.4);
     ui.objective('');
     let out = false;
-    g.addInteract('leaveWardrobe', { pos: () => V(-0.95, 1.2, -8.6), label: 'Выйти из шкафа', radius: 3, cone: -1, handler: () => (out = true) });
+    g.addInteract('leaveWardrobe', { pos: () => V(-0.95, 1.2, -8.6), label: tr('Выйти из шкафа', 'Leave the wardrobe'), radius: 3, cone: -1, handler: () => (out = true) });
     await until(() => out, 6);
     g.removeInteract('leaveWardrobe');
     flags.hidden = false;
@@ -522,8 +523,8 @@ export async function runStory(g) {
   }
 
   // ------------------------------------------------------------ down the stairs
-  ui.objective('Отпереть подвал');
-  await use('unlock', { pos: () => basementDoorPos, label: 'Отпереть ключом', radius: 1.9, cone: 0.72 });
+  ui.objective(tr('Отпереть подвал', 'Unlock the basement'));
+  await use('unlock', { pos: () => basementDoorPos, label: tr('Отпереть ключом', 'Unlock with the key'), radius: 1.9, cone: 0.72 });
   sound.keys();
   await wait(0.7);
   sound.click();
@@ -536,13 +537,13 @@ export async function runStory(g) {
   sound.musicBox(BOX, true);
   await wait(0.9);
   await say('o_coming');
-  ui.objective('Спуститься в подвал');
+  ui.objective(tr('Спуститься в подвал', 'Go down to the basement'));
   await until(() => player.level === 'basement' && player.pos.z < -15.1);
   sound.mix('wind', 0, 1);
   await wait(0.5);
   await say('v_help', { pos: V(-0.75, BY + 1.1, -19.2), reverb: 0.4 });
-  ui.objective('Освободить человека');
-  await use('untie', { pos: () => V(-0.75, BY + 0.95, -19.15), label: 'Развязать ленту', radius: 2.6, cone: 0.75 });
+  ui.objective(tr('Освободить человека', 'Free the man'));
+  await use('untie', { pos: () => V(-0.75, BY + 0.95, -19.15), label: tr('Развязать ленту', 'Untie the ribbon'), radius: 2.6, cone: 0.75 });
   player.frozen = true;
   ui.objective('');
   player.lookAt(V(-0.75, BY + 1.18, -19.2), 4, true);
@@ -566,9 +567,9 @@ export async function runStory(g) {
   player.lookAt(headOf(), 5, true);
 
   const choice = await g.choose([
-    { id: 'stay', label: '«Ладно… Ещё одна игра»' },
-    { id: 'leave', label: '«Мне пора» — и уйти' },
-    flags.note ? { id: 'call', label: 'Позвонить её старшим (414-0722)' } : { id: 'none', label: '??? (где-то в доме был номер телефона)', disabled: true },
+    { id: 'stay', label: tr('«Ладно… Ещё одна игра»', '“Okay… one more game.”') },
+    { id: 'leave', label: tr('«Мне пора» — и уйти', '“I have to go” — and leave') },
+    flags.note ? { id: 'call', label: tr('Позвонить её старшим (414-0722)', 'Call her seniors (414-0722)') } : { id: 'none', label: tr('??? (где-то в доме был номер телефона)', '??? (there was a phone number somewhere in the house)'), disabled: true },
   ]);
 
   if (choice === 'stay') await endingStay();
@@ -612,9 +613,9 @@ export async function runStory(g) {
     ui.setClock(2027, 12, 22, 23, 14, 7);
     await wait(2.2);
     await tween(fx, 'fade', 1, 2.5);
-    g.finish(1, 'ПОДАРОК', [
-      'Ты стал лучшим другом Ибуки. Лента красная, бант большой — всё как на рисунке.',
-      'Через год на Геенна-лейн, 414 снова пришёл вызов. Приехал другой «Седьмой».',
+    g.finish(1, tr('ПОДАРОК', 'THE PRESENT'), [
+      tr('Ты стал лучшим другом Ибуки. Лента красная, бант большой — всё как на рисунке.', 'You became Ibuki’s best friend. Red ribbon, big bow, just like in the drawing.'),
+      tr('Через год на Геенна-лейн, 414 снова пришёл вызов. Приехал другой «Седьмой».', 'A year later there was another call to 414 Gehenna Lane. A different Unit 7 responded.'),
     ]);
   }
 
@@ -656,9 +657,9 @@ export async function runStory(g) {
     ibuki.main.uniforms.uEyeGlow.value = 0;
     await say('i_login_2');
     await tween(fx, 'fade', 1, 2.5);
-    g.finish(2, 'ЗАМЕНА', [
-      'Наверх ушёл кто-то с твоим жетоном. Диспетчер сказал: «седьмой едет домой».',
-      'А ты остался пить чай. Пудинг свежий. Очень много пудинга.',
+    g.finish(2, tr('ЗАМЕНА', 'THE REPLACEMENT'), [
+      tr('Наверх ушёл кто-то с твоим жетоном. Диспетчер сказал: «седьмой едет домой».', 'Someone wearing your badge walked upstairs. Dispatch said, “Seven is going home.”'),
+      tr('А ты остался пить чай. Пудинг свежий. Очень много пудинга.', 'You stayed for tea. The pudding is fresh. There is so much pudding.'),
     ]);
   }
 
@@ -669,7 +670,7 @@ export async function runStory(g) {
     sound.ring();
     await wait(3.4);
     sound.click();
-    await g.read(null, 'Трубку сняли. Сонный голос: «…Адрес я знаю. Пять минут». Гудки.', '—  棗イロハ, старшая из «Пандемониума»', 5);
+    await g.read(null, tr('Трубку сняли. Сонный голос: «…Адрес я знаю. Пять минут». Гудки.', 'Someone picks up. A sleepy voice: “…I know the address. Five minutes.” Click.'), tr('—  棗イロハ, старшая из «Пандемониума»', '—  棗イロハ, a senior from Pandemonium'), 5);
     ibuki.expression = 'happy';
     await say('i_relationship_up_2');
     ibuki.expression = 'smile';
@@ -702,10 +703,10 @@ export async function runStory(g) {
     await say('i_newyear');
     await wait(1.6);
     await tween(fx, 'fade', 1, 2.5);
-    g.finish(3, 'СТАРШИЕ ПРИШЛИ', [
-      'Ироха приехала на танке, отругала за выбитое окно и осталась на чай.',
-      'Прошлогодний «Седьмой» ушёл домой. Говорит, пудинг он больше не ест. Никогда.',
-      'А Ибуки нарисовала новый рисунок: «Мои друзья». На этот раз без лент.',
+    g.finish(3, tr('СТАРШИЕ ПРИШЛИ', 'THE SENIORS ARRIVE'), [
+      tr('Ироха приехала на танке, отругала за выбитое окно и осталась на чай.', 'Iroha arrived in a tank, scolded everyone for the broken window and stayed for tea.'),
+      tr('Прошлогодний «Седьмой» ушёл домой. Говорит, пудинг он больше не ест. Никогда.', 'Last year’s Unit 7 went home. He says he is never eating pudding again. Ever.'),
+      tr('А Ибуки нарисовала новый рисунок: «Мои друзья». На этот раз без лент.', 'And Ibuki made a new drawing: “My friends.” No ribbons this time.'),
     ]);
   }
 }

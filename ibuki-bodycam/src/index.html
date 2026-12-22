@@ -7,7 +7,7 @@
 <meta name="description" content="Короткий хоррор от первого лица прямо в браузере: вызов № 414, камера на груди и очень гостеприимная хозяйка. Фанатская игра по Blue Archive.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IBUKI // BODYCAM — хоррор в браузере">
-<meta property="og:description" content="Вызов № 414 · 22 декабря, 23:14. Три концовки.">
+<meta property="og:description" content="Три концовки · Three endings · RU / EN">
 <meta property="og:image" content="https://nahidacosplay2.github.io/ibuki_horror/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111'/><circle cx='16' cy='16' r='8' fill='%23ff2b2b'/></svg>">
@@ -64,6 +64,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 .keys b { border: 1px solid #aaa; border-radius: 4px; padding: 0 .4em; margin-right: .3em; }
 .fine { font-size: clamp(11px, 1.7vmin, 13px); opacity: .55; max-width: 700px; line-height: 1.5; }
 label.opt { pointer-events: auto; font-size: clamp(12px, 2vmin, 15px); opacity: .85; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.lang { display: flex; gap: 6px; }
+.lang button { pointer-events: auto; font: inherit; font-size: clamp(13px, 2vmin, 16px); color: #e9e7e2; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: .35em .9em; cursor: pointer; }
+.lang button[aria-pressed="true"] { color: #111; background: #ffe08a; border-color: #ffe08a; }
 #pause { background: rgba(0,0,0,.72); cursor: pointer; pointer-events: auto; }
 #pause h3, #end h3 { font-family: 'Mono7', monospace; font-size: clamp(22px, 5vmin, 40px); letter-spacing: .05em; }
 #end { background: #000; }
@@ -120,7 +123,7 @@ label.opt { pointer-events: auto; font-size: clamp(12px, 2vmin, 15px); opacity: 
   <div id="sub"></div>
 </div>
 
-<div id="note" class="layer hidden"><img alt=""><p></p><div class="hint"><b>E</b> — закрыть</div></div>
+<div id="note" class="layer hidden"><img alt=""><p></p><div class="hint" data-en="<b>E</b> — close"><b>E</b> — закрыть</div></div>
 <div id="choices" class="hidden"></div>
 
 <div id="touch" class="hidden">
@@ -128,25 +131,26 @@ label.opt { pointer-events: auto; font-size: clamp(12px, 2vmin, 15px); opacity: 
   <button class="tbtn" id="tUse">E</button>
   <button class="tbtn" id="tLight">🔦</button>
   <button class="tbtn" id="tPause">II</button>
-  <button class="tbtn hidden" id="tBreath">НЕ ДЫШАТЬ</button>
+  <button class="tbtn hidden" id="tBreath" data-en="HOLD BREATH">НЕ ДЫШАТЬ</button>
 </div>
 
 <div id="title" class="screen">
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="ru" lang="ru">Русский</button><button type="button" data-lang="en" lang="en">English</button></div>
   <h1>IBUKI // BODYCAM</h1>
-  <h2>Вызов №&nbsp;414 · 22 декабря, 23:14 · позывной «Седьмой»</h2>
-  <button class="btn" id="start" disabled>ЗАГРУЗКА…</button>
-  <div class="keys kb">
+  <h2 data-en="Call №&nbsp;414 · December 22nd, 23:14 · callsign “Seven”">Вызов №&nbsp;414 · 22 декабря, 23:14 · позывной «Седьмой»</h2>
+  <button class="btn" id="start" disabled data-en="LOADING…">ЗАГРУЗКА…</button>
+  <div class="keys kb" data-en="<span><b>WASD</b>move</span><span><b>mouse</b>look (or drag)</span><span><b>E</b> / click — use</span><span><b>F</b>flashlight</span><span><b>Shift</b>faster</span><span><b>Space</b>hold breath</span><span><b>Esc</b>pause</span>">
     <span><b>WASD</b>ходить</span><span><b>мышь</b>смотреть (можно тянуть с зажатой кнопкой)</span><span><b>E</b> / клик — действие</span>
     <span><b>F</b>фонарик</span><span><b>Shift</b>быстрее</span><span><b>Пробел</b>не дышать</span><span><b>Esc</b>пауза</span>
   </div>
-  <div class="keys tc">
+  <div class="keys tc" data-en="<span><b>left thumb</b>move</span><span><b>right thumb</b>look</span><span><b>E</b> / tap — use</span><span><b>🔦</b>flashlight</span>">
     <span><b>левый палец</b>ходить</span><span><b>правый палец</b>смотреть</span><span><b>E</b> / тап — действие</span><span><b>🔦</b>фонарик</span>
   </div>
-  <label class="opt"><input type="checkbox" id="calm"> меньше мигания и вспышек</label>
-  <div class="fine">Играйте в наушниках. Хоррор без крови, но со скримерами и мигающим светом.<br>Неофициальный фанатский проект. Blue Archive © NEXON Games / Yostar; голос Ибуки — Харусэ Нацуми (файлы SchaleDB).</div>
+  <label class="opt"><input type="checkbox" id="calm"> <span data-en="less flicker and flashing">меньше мигания и вспышек</span></label>
+  <div class="fine" data-en="Play with headphones. No blood, but there are jumpscares and flickering lights.<br>Unofficial fan project. Blue Archive © NEXON Games / Yostar; Ibuki’s voice by Natsumi Haruse (files from SchaleDB).">Играйте в наушниках. Хоррор без крови, но со скримерами и мигающим светом.<br>Неофициальный фанатский проект. Blue Archive © NEXON Games / Yostar; голос Ибуки — Харусэ Нацуми (файлы SchaleDB).</div>
 </div>
 
-<div id="pause" class="screen hidden"><h3>ПАУЗА</h3><p>Нажмите, чтобы вернуться на смену</p></div>
+<div id="pause" class="screen hidden" data-en="<h3>PAUSED</h3><p>Click to get back on shift</p>"><h3>ПАУЗА</h3><p>Нажмите, чтобы вернуться на смену</p></div>
 <div id="end" class="screen hidden"></div>
 
 <script>__BUNDLE__</script>
