@@ -1,4 +1,5 @@
-import { WHO } from './lines.js';
+import { whoName } from './lines.js';
+import { tr } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -65,7 +66,7 @@ export class UI {
     line.className = 'line';
     const name = document.createElement('span');
     name.className = `who ${who}`;
-    name.textContent = `${WHO[who] || who}:`;
+    name.textContent = `${whoName(who)}:`;
     const body = document.createElement('span');
     body.textContent = text;
     line.append(name, body);
@@ -170,7 +171,7 @@ export class UI {
     for (const t of text) add('p', '', t);
     const s = add('div', 'stats', '');
     s.innerHTML = stats.join('<br>');
-    const b = add('button', 'btn', 'НОВАЯ СМЕНА');
+    const b = add('button', 'btn', tr('НОВАЯ СМЕНА', 'NEW SHIFT'));
     b.addEventListener('click', onRestart);
     this.endEl.classList.remove('hidden');
     this.endEl.style.opacity = 0;
