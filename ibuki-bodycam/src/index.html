@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>IBUKI — BODYCAM</title>
+<style>
+@font-face { font-family: 'Mono7'; src: url(__FONT__) format('truetype'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #e9e7e2;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: fixed; inset: 0; pointer-events: none; }
+.hidden { display: none !important; }
+#hud { font-family: 'Mono7', ui-monospace, "Cascadia Mono", Consolas, monospace; text-shadow: 0 0 2px #000, 1px 1px 0 rgba(0,0,0,.85); }
+#stamp { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 18px; text-align: right; font-size: clamp(12px, 2.1vmin, 19px); line-height: 1.45; letter-spacing: .02em; }
+#stamp .row { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+#stamp svg { width: 2.1em; height: 2.1em; flex: none; }
+#rec { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 18px; font-size: clamp(12px, 2.1vmin, 19px); display: flex; align-items: center; gap: 8px; }
+#rec i { width: .75em; height: .75em; border-radius: 50%; background: #ff2b2b; box-shadow: 0 0 6px #ff2b2b; animation: blink 1.4s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+#objective { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + 2.4em); left: 18px; max-width: min(46vw, 460px); font-size: clamp(12px, 2vmin, 17px); font-family: system-ui, sans-serif; color: #ffe9a8; opacity: .92; transition: opacity .4s; }
+#ribbons .bands { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+#ribbons .bow { position: absolute; left: 50%; bottom: 2vh; width: min(34vmin, 300px); transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+#cross { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgba(255,255,255,.65); box-shadow: 0 0 3px #000; transition: transform .15s, background .15s; }
+#cross.hot { transform: scale(2.2); background: #ffd86b; }
+#prompt { position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); font-family: system-ui, sans-serif; font-size: clamp(13px, 2.2vmin, 18px); white-space: nowrap; }
+#prompt b { display: inline-block; border: 1px solid #ddd; border-radius: 4px; padding: 0 .45em; margin-right: .5em; background: rgba(0,0,0,.45); }
+#sub { position: absolute; left: 50%; bottom: max(7vh, calc(env(safe-area-inset-bottom) + 24px)); transform: translateX(-50%); width: min(92vw, 860px); text-align: center; font-family: system-ui, sans-serif; font-size: clamp(14px, 2.7vmin, 23px); line-height: 1.4; }
+#sub .line { display: inline-block; background: rgba(0,0,0,.55); padding: .12em .65em; border-radius: 4px; margin-top: 3px; }
+#sub .who { font-weight: 700; margin-right: .4em; }
+.who.ibuki { color: #ffd45e; } .who.reed { color: #8fc7ff; } .who.radio { color: #8ff0a4; } .who.unknown { color: #ff8b7e; }
+#sub .jp { display: block; font-size: .7em; opacity: .7; }
+#count { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-size: clamp(30px, 8vmin, 72px); color: #ffd45e; text-shadow: 0 0 14px rgba(255,120,0,.75), 2px 2px 0 #000; font-family: 'Mono7', monospace; white-space: nowrap; }
+#breath { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); text-align: center; font-family: system-ui, sans-serif; font-size: clamp(14px, 2.6vmin, 22px); white-space: nowrap; }
+#breath .bar { width: 220px; height: 8px; margin: 8px auto 0; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.6); }
+#breath .bar div { height: 100%; width: 100%; background: #9fd0ff; }
+#note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(0,0,0,.55); }
+#note img { max-width: min(80vw, 560px); max-height: 66vh; box-shadow: 0 18px 50px rgba(0,0,0,.8); transform: rotate(-1.4deg); }
+#note p { max-width: min(92vw, 640px); text-align: center; font-size: clamp(14px, 2.5vmin, 20px); line-height: 1.45; background: rgba(0,0,0,.7); padding: .4em .8em; border-radius: 6px; }
+#note small { opacity: .7; font-size: .8em; }
+#note .hint { font-size: clamp(12px, 2vmin, 16px); opacity: .75; }
+#note .hint b { display: inline-block; border: 1px solid #ddd; border-radius: 4px; padding: 0 .45em; margin-right: .2em; }
+#choices { position: fixed; left: 50%; bottom: 20vh; transform: translateX(-50%); display: flex; flex-direction: column; gap: 10px; width: min(92vw, 520px); z-index: 5; }
+#choices button { pointer-events: auto; font: inherit; font-size: clamp(15px, 2.6vmin, 20px); text-align: left; color: #fff; background: rgba(8,8,10,.82); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: .65em .9em; cursor: pointer; }
+#choices button b { display: inline-block; min-width: 1.6em; color: #ffd45e; font-family: 'Mono7', monospace; }
+#choices button:hover:not(:disabled) { border-color: #ffd45e; background: rgba(40,30,6,.9); }
+#choices button:disabled { opacity: .45; cursor: default; }
+.screen { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; padding: 24px; gap: 14px; overflow: auto; }
+#title { background: radial-gradient(ellipse at 50% 30%, rgba(40,10,14,.66), rgba(0,0,0,.94) 75%); }
+#title h1 { font-family: 'Mono7', monospace; font-size: clamp(30px, 8.5vmin, 76px); letter-spacing: .06em; color: #ffe08a; text-shadow: 3px 0 0 rgba(255,0,60,.55), -3px 0 0 rgba(0,180,255,.55); }
+#title h2 { font-weight: 500; font-size: clamp(14px, 2.6vmin, 20px); opacity: .85; }
+.btn { pointer-events: auto; font-family: 'Mono7', system-ui, monospace; font-size: clamp(17px, 3vmin, 24px); letter-spacing: .08em; color: #111; background: #ffe08a; border: 0; border-radius: 6px; padding: .6em 1.4em; cursor: pointer; }
+.btn:hover { background: #fff0bd; }
+.btn:disabled { opacity: .5; cursor: wait; }
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: clamp(12px, 2vmin, 16px); opacity: .85; max-width: 760px; }
+.keys b { border: 1px solid #aaa; border-radius: 4px; padding: 0 .4em; margin-right: .3em; }
+.fine { font-size: clamp(11px, 1.7vmin, 13px); opacity: .55; max-width: 700px; line-height: 1.5; }
+label.opt { pointer-events: auto; font-size: clamp(12px, 2vmin, 15px); opacity: .85; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+#pause { background: rgba(0,0,0,.72); cursor: pointer; pointer-events: auto; }
+#pause h3, #end h3 { font-family: 'Mono7', monospace; font-size: clamp(22px, 5vmin, 40px); letter-spacing: .05em; }
+#end { background: #000; }
+#end .num { color: #ff8b7e; font-family: 'Mono7', monospace; }
+#end h3 { color: #ffe08a; }
+#end p { max-width: 640px; line-height: 1.6; font-size: clamp(14px, 2.4vmin, 19px); }
+#end .stats { opacity: .65; font-size: clamp(12px, 2vmin, 15px); line-height: 1.7; }
+#touch { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+#stick { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.18); margin: -60px; }
+#stick i { position: absolute; left: 36px; top: 36px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.tbtn { position: absolute; pointer-events: auto; width: 66px; height: 66px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.45); color: #fff; font: 600 15px system-ui, sans-serif; }
+#tUse { right: 26px; bottom: 120px; } #tLight { right: 106px; bottom: 70px; } #tPause { right: 18px; top: 96px; width: 44px; height: 44px; }
+#tBreath { left: 50%; bottom: 16px; transform: translateX(-50%); width: 130px; border-radius: 33px; }
+.keys.tc { display: none; }
+@media (pointer: coarse) {
+  .keys.kb, #note .hint { display: none; }
+  .keys.tc { display: flex; }
+  #sub { bottom: 196px; }
+  #choices { bottom: 34vh; }
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="ribbons" class="layer hidden">
+  <svg class="bands" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e02a33"/><stop offset=".45" stop-color="#b3121d"/><stop offset="1" stop-color="#6d060d"/></linearGradient></defs>
+    <path d="M-20 438 C 180 500 330 520 520 512 S 860 470 1020 430 L 1020 486 C 850 532 700 566 520 572 S 170 556 -20 498 Z" fill="url(#rg)"/>
+    <path d="M-20 540 C 220 500 360 486 540 500 S 850 548 1020 566 L 1020 610 C 820 592 700 556 540 548 S 190 556 -20 596 Z" fill="url(#rg)" opacity=".96"/>
+  </svg>
+  <svg class="bow" viewBox="0 0 300 180" aria-hidden="true">
+    <path d="M150 70 C 100 10 20 8 24 62 C 28 118 104 108 150 82 Z" fill="url(#rg)" stroke="#5a040a" stroke-width="3"/>
+    <path d="M150 70 C 200 10 280 8 276 62 C 272 118 196 108 150 82 Z" fill="url(#rg)" stroke="#5a040a" stroke-width="3"/>
+    <path d="M138 84 L 88 172 L 116 162 L 130 180 L 154 90 Z M162 84 L 214 170 L 186 162 L 172 180 L 148 90 Z" fill="#a10f19" stroke="#5a040a" stroke-width="3"/>
+    <ellipse cx="150" cy="76" rx="24" ry="20" fill="#c8202a" stroke="#5a040a" stroke-width="3"/>
+  </svg>
+</div>
+
+<div id="hud" class="layer hidden">
+  <div id="rec"><i></i><span>REC</span></div>
+  <div id="objective"></div>
+  <div id="stamp">
+    <div class="row"><span id="date">2026-12-22 23:14:07 -0500</span>
+      <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1Z" fill="#ffd21f"/><path d="M12 7.5 17.3 17.6H6.7Z" fill="#141414"/></svg>
+    </div>
+    <div>REED&nbsp; BWC 07&nbsp; X7-04140</div>
+    <div id="batt">BATT 87%</div>
+  </div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="count"></div>
+  <div id="breath" class="hidden"><span></span><div class="bar"><div></div></div></div>
+  <div id="sub"></div>
+</div>
+
+<div id="note" class="layer hidden"><img alt=""><p></p><div class="hint"><b>E</b> — закрыть</div></div>
+<div id="choices" class="hidden"></div>
+
+<div id="touch" class="hidden">
+  <div id="stick" class="hidden"><i></i></div>
+  <button class="tbtn" id="tUse">E</button>
+  <button class="tbtn" id="tLight">🔦</button>
+  <button class="tbtn" id="tPause">II</button>
+  <button class="tbtn hidden" id="tBreath">НЕ ДЫШАТЬ</button>
+</div>
+
+<div id="title" class="screen">
+  <h1>IBUKI // BODYCAM</h1>
+  <h2>Вызов №&nbsp;414 · 22 декабря, 23:14 · позывной «Седьмой»</h2>
+  <button class="btn" id="start" disabled>ЗАГРУЗКА…</button>
+  <div class="keys kb">
+    <span><b>WASD</b>ходить</span><span><b>мышь</b>смотреть (можно тянуть с зажатой кнопкой)</span><span><b>E</b> / клик — действие</span>
+    <span><b>F</b>фонарик</span><span><b>Shift</b>быстрее</span><span><b>Пробел</b>не дышать</span><span><b>Esc</b>пауза</span>
+  </div>
+  <div class="keys tc">
+    <span><b>левый палец</b>ходить</span><span><b>правый палец</b>смотреть</span><span><b>E</b> / тап — действие</span><span><b>🔦</b>фонарик</span>
+  </div>
+  <label class="opt"><input type="checkbox" id="calm"> меньше мигания и вспышек</label>
+  <div class="fine">Играйте в наушниках. Хоррор без крови, но со скримерами и мигающим светом.<br>Неофициальный фанатский проект. Blue Archive © NEXON Games / Yostar; голос Ибуки — Харусэ Нацуми (файлы SchaleDB).</div>
+</div>
+
+<div id="pause" class="screen hidden"><h3>ПАУЗА</h3><p>Нажмите, чтобы вернуться на смену</p></div>
+<div id="end" class="screen hidden"></div>
+
+<script>__BUNDLE__</script>
+</body>
+</html>
